@@ -11,15 +11,17 @@ void GameSession::OnDisconnected()
 	std::cout << "[Server] Client Disconnected: " << GetSessionRef().get() << std::endl;
 }
 
-int32 GameSession::OnRecv(BYTE* buffer, int32 len)
+void GameSession::OnRecvPacket(BYTE* buffer, int32 len)
 {
+	PacketHeader* header = reinterpret_cast<PacketHeader*>(buffer);
+	std::cout << "[Server Recv] Packet ID: " << header->id << ", Size: " << header->size << std::endl;
 	SendBufferRef sendBuffer = SendBufferManager::Open(len);
 	::memcpy(sendBuffer->Buffer(), buffer, len);
 	sendBuffer->Close(len);
 
 	Send(sendBuffer);
 
-	return len;
+	
 }
 
 void GameSession::OnSend(int32 len)

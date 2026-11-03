@@ -288,7 +288,7 @@ void Session::Disconnect(const WCHAR* cause)
 		service->ReleaseSession(GetSessionRef());
 
 	OnDisconnected();
-	SocketUtils::Close(_socket);
+	//SocketUtils::Close(_socket);
 	RegisterDisconnect();
 }
 
