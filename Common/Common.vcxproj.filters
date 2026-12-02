@@ -30,6 +30,9 @@
     <ClInclude Include="Macro.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
+    <ClInclude Include="Protocol.pb.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Common.cpp">
@@ -38,5 +41,16 @@
     <ClCompile Include="pch.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
+    <ClCompile Include="Protocol.pb.cc">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Protocol.proto">
+      <Filter>소스 파일</Filter>
+    </None>
+    <None Include="GenPackets.bat">
+      <Filter>소스 파일</Filter>
+    </None>
   </ItemGroup>
 </Project>

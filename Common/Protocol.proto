@@ -1,0 +1,33 @@
+syntax = "proto3";
+package Protocol;
+// 패킷 식별자
+enum MsgId {
+	PKT_C_LOGIN = 0;
+	PKT_S_LOGIN = 1;
+	PKT_C_MOVE = 2;
+	PKT_S_MOVE = 3;
+}
+
+message C_LOGIN {
+	string name = 1;
+}
+
+message S_LOGIN {
+	bool success = 1;
+	uint64 playerId = 2;
+}
+
+message C_MOVE {
+	float x = 1;
+	float y = 2;
+	float z = 3;
+	float yaw = 4;
+}
+
+message S_MOVE {
+	uint64 playerId = 1;
+	float x = 2;
+	float y = 3;
+	float z = 4;
+	float yaw = 5;
+}
