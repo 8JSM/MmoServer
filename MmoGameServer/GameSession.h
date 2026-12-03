@@ -1,4 +1,5 @@
 #pragma once
+#include "Player.h"
 class GameSession :
     public PacketSession
 {
@@ -6,6 +7,8 @@ public:
     GameSession() = default;
     virtual ~GameSession() = default;
 
+public:
+    PlayerRef _currentPlayer;
 protected:
 
     virtual void OnConnected() override;

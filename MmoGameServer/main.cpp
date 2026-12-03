@@ -1,7 +1,9 @@
 #include "pch.h"
 #include "GameSession.h"
+#include "ClientPacketHandler.h"
 int main()
 {
+	ClientPacketHandler::Init();
 	SocketUtils::Init();
 
 	std::shared_ptr<IocpCore> iocpCore = std::make_shared<IocpCore>();

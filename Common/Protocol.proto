@@ -6,6 +6,19 @@ enum MsgId {
 	PKT_S_LOGIN = 1;
 	PKT_C_MOVE = 2;
 	PKT_S_MOVE = 3;
+	PKT_C_ENTER_GAME = 4;
+	PKT_S_ENTER_GAME = 5;
+	PKT_S_SPAWN = 6;
+	PKT_S_DESPAWN = 7;
+}
+
+message PlayerInfo {
+	uint64 playerId = 1;
+	string name = 2;
+	float x = 3;
+	float y = 4;
+	float z = 5;
+	float yaw = 6;
 }
 
 message C_LOGIN {
@@ -30,4 +43,21 @@ message S_MOVE {
 	float y = 3;
 	float z = 4;
 	float yaw = 5;
+}
+
+message C_ENTER_GAME {
+	uint64 playerId = 1;
+
+}
+message S_ENTER_GAME {
+	bool success = 1;
+	PlayerInfo player = 2;
+}
+
+message S_SPAWN {
+	repeated PlayerInfo players = 1;
+}
+
+message S_DESPAWN {
+	repeated uint64 playerIds = 1;
 }
