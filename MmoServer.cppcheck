@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="1">
+    <builddir>MmoServer-cppcheck-build-dir</builddir>
+    <analyze-all-vs-configs>false</analyze-all-vs-configs>
+    <check-headers>true</check-headers>
+    <check-unused-templates>true</check-unused-templates>
+    <inline-suppression>true</inline-suppression>
+    <max-ctu-depth>2</max-ctu-depth>
+    <max-template-recursion>100</max-template-recursion>
+    <includedir>
+        <dir name="C:/vcpkg/installed/x64-windows/include/"/>
+    </includedir>
+    <defines>
+        <define name="_WIN32"/>
+        <define name="_WIN64"/>
+    </defines>
+    <undefines>
+        <undefine>__GNUC__</undefine>
+    </undefines>
+    <paths>
+        <dir name="."/>
+    </paths>
+    <exclude>
+        <path name="Common/Protocol.pb.cc"/>
+    </exclude>
+    <check-level-normal/>
+    <project-name>MmoServer</project-name>
+</project>

@@ -150,7 +150,7 @@ void Session::RegisterRecv()
 	if (IsConnected() == false) 
 		return;
 
-	_recvEvent.Init();
+	_recvEvent.InitBase();
 	_recvEvent.owner = shared_from_this();
 
 	WSABUF wsaBuf;
@@ -229,7 +229,7 @@ bool Session::RegisterConnect()
 	if (SocketUtils::BindAnyAddress(_socket, 0) == false)
 		return false;
 
-	_connectEvent.Init();
+	_connectEvent.InitBase();
 	_connectEvent.owner = shared_from_this();
 
 	DWORD numOfBytes = 0;
@@ -299,7 +299,7 @@ void Session::ProcessDisconnect()
 
 void Session::RegisterDisconnect()
 {
-	_disconnectEvent.Init();
+	_disconnectEvent.InitBase();
 	_disconnectEvent.owner = shared_from_this();
 
 	if (SocketUtils::DisconnectEx)

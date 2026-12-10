@@ -1,0 +1,201 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 740" width="1180" height="740" font-family="'Pretendard', 'Malgun Gothic', 'Segoe UI', sans-serif">
+  <defs>
+    <!-- Arrow Markers -->
+    <marker id="arrow-in" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-out" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrow-meta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1180" height="740" fill="#f8fafc" rx="12"/>
+
+  <!-- Title -->
+  <text x="590" y="38" text-anchor="middle" font-size="22" font-weight="700" fill="#0f172a">MmoServer 전체 아키텍처 및 패킷 데이터 흐름</text>
+  <text x="590" y="62" text-anchor="middle" font-size="13" fill="#475569">Windows IOCP 비동기 네트워크 코어(ServerCore) · Protobuf 패킷 디스패치 · 게임 룸(MmoGameServer)</text>
+
+  <!-- ==================== LAYER CONTAINERS ==================== -->
+  <!-- ServerCore Container -->
+  <rect x="215" y="88" width="540" height="535" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="235" y="114" font-size="15" font-weight="700" fill="#1d4ed8">ServerCore (비동기 네트워크 코어)</text>
+
+  <!-- MmoGameServer Container -->
+  <rect x="785" y="88" width="365" height="415" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+  <text x="805" y="114" font-size="15" font-weight="700" fill="#047857">MmoGameServer (게임 로직)</text>
+
+  <!-- Common Container -->
+  <rect x="785" y="523" width="365" height="100" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+  <text x="805" y="547" font-size="14" font-weight="700" fill="#b45309">Common (공유 스키마 · 헤더)</text>
+
+  <!-- ==================== 1. CLIENT ==================== -->
+  <g filter="url(#shadow)">
+    <rect x="30" y="210" width="150" height="230" rx="10" fill="#ffffff" stroke="#475569" stroke-width="2"/>
+    <rect x="30" y="210" width="150" height="36" rx="10" fill="#334155"/>
+    <rect x="30" y="236" width="150" height="10" fill="#334155"/>
+    <text x="105" y="234" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">Client</text>
+    <text x="105" y="275" text-anchor="middle" font-size="12" font-weight="600" fill="#1e293b">TCP Socket</text>
+    <line x1="48" y1="292" x2="162" y2="292" stroke="#e2e8f0" stroke-width="1"/>
+    <text x="105" y="316" text-anchor="middle" font-size="11" fill="#475569">• test_packet.py</text>
+    <text x="105" y="336" text-anchor="middle" font-size="11" fill="#475569">• echo_multiclient.py</text>
+    <text x="105" y="366" text-anchor="middle" font-size="11" fill="#64748b">• Unreal Engine</text>
+    <text x="105" y="382" text-anchor="middle" font-size="10" fill="#94a3b8">(연동 예정)</text>
+  </g>
+
+  <!-- ==================== 2. SERVERCORE - LEFT COL ==================== -->
+  <!-- ServerService & Listener -->
+  <g filter="url(#shadow)">
+    <rect x="235" y="135" width="235" height="82" rx="8" fill="#ffffff" stroke="#60a5fa" stroke-width="1.5"/>
+    <text x="352" y="159" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">ServerService &amp; Listener</text>
+    <text x="352" y="180" text-anchor="middle" font-size="11" fill="#334155">AcceptEx 비동기 접속 수락</text>
+    <text x="352" y="198" text-anchor="middle" font-size="11" fill="#64748b">SessionFactory → GameSession 생성</text>
+  </g>
+
+  <!-- IocpCore -->
+  <g filter="url(#shadow)">
+    <rect x="500" y="135" width="235" height="82" rx="8" fill="#ffffff" stroke="#60a5fa" stroke-width="1.5"/>
+    <text x="617" y="159" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">IocpCore &amp; IocpEvent</text>
+    <text x="617" y="180" text-anchor="middle" font-size="11" fill="#334155">완료 큐(GQCS) 이벤트 디스패치</text>
+    <text x="617" y="198" text-anchor="middle" font-size="11" fill="#64748b">shared_ptr&lt;IocpObject&gt; 수명 보장</text>
+  </g>
+
+  <!-- Session (RecvBuffer + SendQueue) -->
+  <g filter="url(#shadow)">
+    <rect x="235" y="255" width="235" height="245" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+    <text x="352" y="279" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">Session</text>
+
+    <!-- RecvBuffer sub-box -->
+    <rect x="250" y="294" width="205" height="82" rx="6" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+    <text x="352" y="315" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">RecvBuffer (WSARecv)</text>
+    <text x="352" y="335" text-anchor="middle" font-size="11" fill="#1e293b">TCP 바이트 스트림 누적</text>
+    <text x="352" y="353" text-anchor="middle" font-size="10.5" fill="#475569">Read / Write 커서 관리</text>
+
+    <!-- Send Queue sub-box -->
+    <rect x="250" y="394" width="205" height="90" rx="6" fill="#d1fae5" stroke="#6ee7b7" stroke-width="1"/>
+    <text x="352" y="415" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">Send Queue (WSASend)</text>
+    <text x="352" y="435" text-anchor="middle" font-size="11" fill="#1e293b">멀티스레드 송신 순서 보장</text>
+    <text x="352" y="453" text-anchor="middle" font-size="10.5" fill="#475569">WSABUF 배열 Gather I/O</text>
+    <text x="352" y="470" text-anchor="middle" font-size="10.5" fill="#475569">송신 완료 시 OnSend() 콜백</text>
+  </g>
+
+  <!-- ==================== 3. SERVERCORE - RIGHT COL ==================== -->
+  <!-- PacketSession -->
+  <g filter="url(#shadow)">
+    <rect x="500" y="268" width="235" height="102" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+    <text x="617" y="293" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">PacketSession</text>
+    <text x="617" y="315" text-anchor="middle" font-size="11" fill="#334155">OnRecv() TCP 패킷 프레이밍</text>
+    <text x="617" y="335" text-anchor="middle" font-size="11" fill="#475569">[size (2B) | id (2B) | payload]</text>
+    <text x="617" y="354" text-anchor="middle" font-size="10.5" fill="#dc2626">비정상 크기 헤더 시 Disconnect</text>
+  </g>
+
+  <!-- SendBufferManager -->
+  <g filter="url(#shadow)">
+    <rect x="500" y="398" width="235" height="102" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+    <text x="617" y="423" text-anchor="middle" font-size="13" font-weight="700" fill="#047857">SendBufferManager</text>
+    <text x="617" y="445" text-anchor="middle" font-size="11" fill="#334155">SendBufferChunk (TLS 우선 할당)</text>
+    <text x="617" y="465" text-anchor="middle" font-size="11" fill="#475569">사용 완료 청크 전역 풀 반납</text>
+    <text x="617" y="484" text-anchor="middle" font-size="10.5" fill="#047857">패킷당 힙 할당·경합 최소화</text>
+  </g>
+
+  <!-- ServerCore Bottom Note -->
+  <rect x="235" y="523" width="500" height="82" rx="8" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+  <text x="252" y="547" font-size="12" font-weight="700" fill="#1e40af">네트워크 코어 설계 포인트</text>
+  <text x="252" y="568" font-size="11" fill="#1e293b">• 코어와 게임 로직 분리: Session 콜백(OnConnected, OnRecvPacket, OnDisconnected)만 재정의</text>
+  <text x="252" y="587" font-size="11" fill="#1e293b">• 현재 main.cpp 워커 스레드 1개 동작 (향후 멀티스레드 확장 시 락 순서/데드락 검증 대상)</text>
+
+  <!-- ==================== 4. MMOGAMESERVER ==================== -->
+  <!-- GameSession -->
+  <g filter="url(#shadow)">
+    <rect x="805" y="135" width="325" height="72" rx="8" fill="#ffffff" stroke="#10b981" stroke-width="1.5"/>
+    <text x="967" y="159" text-anchor="middle" font-size="13" font-weight="700" fill="#065f46">GameSession (PacketSession 상속)</text>
+    <text x="967" y="180" text-anchor="middle" font-size="11" fill="#334155">OnRecvPacket() → ClientPacketHandler 위임</text>
+    <text x="967" y="196" text-anchor="middle" font-size="10.5" fill="#64748b">PlayerRef 보유</text>
+  </g>
+
+  <!-- ClientPacketHandler -->
+  <g filter="url(#shadow)">
+    <rect x="805" y="232" width="325" height="110" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+    <text x="967" y="256" text-anchor="middle" font-size="13" font-weight="700" fill="#065f46">ClientPacketHandler</text>
+    <text x="967" y="278" text-anchor="middle" font-size="11" fill="#334155">• GPacketHandler[id] 함수 테이블 O(1) 라우팅</text>
+    <text x="967" y="298" text-anchor="middle" font-size="11" fill="#334155">• 수신: ParseFromArray() Protobuf 역직렬화</text>
+    <text x="967" y="318" text-anchor="middle" font-size="11" fill="#047857">• 송신: MakeSendBuffer() 헤더 조립 + 직렬화</text>
+  </g>
+
+  <!-- GameRoom -->
+  <g filter="url(#shadow)">
+    <rect x="805" y="368" width="325" height="115" rx="8" fill="#ffffff" stroke="#10b981" stroke-width="1.5"/>
+    <text x="967" y="392" text-anchor="middle" font-size="13" font-weight="700" fill="#065f46">GameRoom &amp; Player</text>
+    <text x="967" y="414" text-anchor="middle" font-size="11" fill="#334155">• Enter() 구현 (S_SPAWN 생성) / USE_LOCK</text>
+    <text x="967" y="434" text-anchor="middle" font-size="11" fill="#b45309">• Leave(), HandleMove(), Broadcast() 구현 중</text>
+    <text x="967" y="454" text-anchor="middle" font-size="10.5" fill="#64748b">Handle_C_LOGIN → S_LOGIN 응답 반환</text>
+  </g>
+
+  <!-- Common Details -->
+  <text x="805" y="572" font-size="11.5" fill="#78350f">• Protocol.proto / Protocol.pb.* (C_LOGIN, S_LOGIN, C_MOVE, S_SPAWN 등)</text>
+  <text x="805" y="594" font-size="11.5" fill="#78350f">• PacketHeader { uint16 size; uint16 id; } / GenPackets.bat</text>
+
+  <!-- ==================== ARROWS & DATA FLOW ==================== -->
+  <!-- 1. Client -> Listener (TCP Connect) -->
+  <path d="M 180 245 L 200 245 L 200 176 L 233 176" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-in)"/>
+  <rect x="148" y="188" width="90" height="18" rx="4" fill="#f8fafc"/>
+  <text x="193" y="201" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1d4ed8">1. TCP Connect</text>
+
+  <!-- Listener <-> IocpCore -->
+  <path d="M 470 176 L 498 176" fill="none" stroke="#64748b" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arrow-meta)"/>
+
+  <!-- IocpCore -> Session (Completion Dispatch) -->
+  <path d="M 550 217 L 550 236 L 352 236 L 352 253" fill="none" stroke="#64748b" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arrow-meta)"/>
+  <text x="455" y="232" text-anchor="middle" font-size="10" fill="#475569">IOCP 완료 통지</text>
+
+  <!-- 2. Client -> Session::RecvBuffer (WSARecv) -->
+  <path d="M 180 335 L 248 335" fill="none" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arrow-in)"/>
+  <text x="208" y="327" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1d4ed8">2. WSARecv</text>
+
+  <!-- 3. RecvBuffer -> PacketSession -->
+  <path d="M 455 322 L 498 322" fill="none" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arrow-in)"/>
+  <text x="477" y="313" text-anchor="middle" font-size="10" font-weight="600" fill="#1d4ed8">3. 스트림</text>
+
+  <!-- 4. PacketSession -> GameSession -->
+  <path d="M 735 300 L 765 300 L 765 171 L 803 171" fill="none" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arrow-in)"/>
+  <rect x="728" y="220" width="76" height="18" rx="4" fill="#f8fafc"/>
+  <text x="766" y="233" text-anchor="middle" font-size="10" font-weight="600" fill="#1d4ed8">4. OnRecvPacket</text>
+
+  <!-- 5. GameSession -> ClientPacketHandler -->
+  <path d="M 967 207 L 967 230" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-in)"/>
+
+  <!-- 6. ClientPacketHandler -> GameRoom -->
+  <path d="M 967 342 L 967 366" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-in)"/>
+
+  <!-- 7. ClientPacketHandler / GameRoom -> SendBufferManager -->
+  <path d="M 805 426 L 770 426 L 770 450 L 737 450" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#arrow-out)"/>
+  <rect x="734" y="395" width="78" height="18" rx="4" fill="#f8fafc"/>
+  <text x="773" y="408" text-anchor="middle" font-size="10" font-weight="600" fill="#047857">5. MakeSendBuffer</text>
+
+  <!-- 8. SendBufferManager -> Session::SendQueue -->
+  <path d="M 500 448 L 457 448" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#arrow-out)"/>
+  <text x="479" y="440" text-anchor="middle" font-size="10" font-weight="600" fill="#047857">6. Send</text>
+
+  <!-- 9. Session::WSASend -> Client -->
+  <path d="M 250 420 L 182 420" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#arrow-out)"/>
+  <text x="210" y="412" text-anchor="middle" font-size="10.5" font-weight="600" fill="#047857">7. WSASend</text>
+
+  <!-- ==================== LEGEND ==================== -->
+  <rect x="30" y="645" width="1120" height="68" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="50" y="672" font-size="12" font-weight="700" fill="#334155">범례 (Data Flow):</text>
+
+  <line x1="175" y1="668" x2="215" y2="668" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow-in)"/>
+  <text x="225" y="672" font-size="12" fill="#1e293b">수신(Inbound): Connect / WSARecv → PacketSession 프레이밍 → 역직렬화 → GameRoom</text>
+
+  <line x1="175" y1="696" x2="215" y2="696" stroke="#059669" stroke-width="2.5" marker-end="url(#arrow-out)"/>
+  <text x="225" y="700" font-size="12" fill="#1e293b">송신(Outbound): MakeSendBuffer(TLS 청크) → Send Queue → WSASend(Gather I/O) → Client</text>
+
+  <line x1="790" y1="668" x2="830" y2="668" stroke="#64748b" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arrow-meta)"/>
+  <text x="840" y="672" font-size="12" fill="#475569">IOCP 완료 통지 및 내부 위임</text>
+</svg>
