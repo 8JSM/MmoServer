@@ -128,18 +128,23 @@ void Session::ProcessSend(int32 numOfBytes)
 
 	OnSend(numOfBytes);
 
-	WRITE_LOCK;
+	bool registerSend = false;
 
-	if (_sendQueue.empty())
 	{
-		_sendRegistered.store(false);
+		WRITE_LOCK;
+
+		if (_sendQueue.empty())
+		{
+			_sendRegistered.store(false);
+		}
+		else
+		{
+			registerSend = true;
+		}
 	}
-	else
-	{
+
+	if (registerSend)
 		RegisterSend();
-	}
-
-
 
 }
 
