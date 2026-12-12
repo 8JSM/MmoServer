@@ -7,6 +7,7 @@ extern PacketHandlerFunc GPacketHandler[UINT16_MAX];
 bool Handle_INVALID(PacketSessionRef& session, BYTE* buffer, int32 len);
 bool Handle_C_LOGIN(PacketSessionRef& session, Protocol::C_LOGIN& pkt);
 bool Handle_C_MOVE(PacketSessionRef& session, Protocol::C_MOVE& pkt);
+bool Handle_C_ENTER_GAME(PacketSessionRef& session, Protocol::C_ENTER_GAME& pkt);
 
 class ClientPacketHandler
 {
@@ -23,6 +24,10 @@ public:
 		GPacketHandler[Protocol::PKT_C_MOVE] = [](PacketSessionRef& session, BYTE* buffer, int32 len)
 			{
 				return HandlePacket<Protocol::C_MOVE>(Handle_C_MOVE, session, buffer, len);
+			};
+		GPacketHandler[Protocol::PKT_C_ENTER_GAME] = [](PacketSessionRef& session, BYTE* buffer, int32 len)
+			{
+				return HandlePacket<Protocol::C_ENTER_GAME>(Handle_C_ENTER_GAME, session, buffer, len);
 			};
 	}
 	static bool HandlePacket(PacketSessionRef& session, BYTE* buffer, int32 len)

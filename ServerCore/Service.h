@@ -26,7 +26,7 @@ public:
 
 	virtual ~Service();
 
-	virtual bool Start() abstract = 0;
+	virtual bool Start() = 0;
 	virtual void CloseService();
 	
 

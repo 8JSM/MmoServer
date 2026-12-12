@@ -64,15 +64,51 @@ void GameRoom::Enter(PlayerRef player)
 }
 void GameRoom::Leave(PlayerRef player)
 {
+	WRITE_LOCK;
+
+	if (_players.erase(player->playerId) == 0)
+		return;
+
+	Protocol::S_DESPAWN despawnPkt;
+	despawnPkt.add_playerids(player->playerId);
+
+	SendBufferRef sendBuffer = ClientPacketHandler::MakeSendBuffer(despawnPkt, Protocol::PKT_S_DESPAWN);
+
+	Broadcast(sendBuffer, player->playerId);
+
 
 }
 
 void GameRoom::HandleMove(PlayerRef player, Protocol::C_MOVE& pkt)
 {
+	WRITE_LOCK;
 
+	player->x = pkt.x();
+	player->y = pkt.y();
+	player->z = pkt.z();
+	player->yaw = pkt.yaw();
+
+	Protocol::S_MOVE movePkt;
+	movePkt.set_playerid(player->playerId);
+	movePkt.set_x(player->x);
+	movePkt.set_y(player->y);
+	movePkt.set_z(player->z);
+	movePkt.set_yaw(player->yaw);
+
+	SendBufferRef sendBuffer = ClientPacketHandler::MakeSendBuffer(movePkt, Protocol::PKT_S_MOVE);
+	Broadcast(sendBuffer, player->playerId);
 }
 
 void GameRoom::Broadcast(SendBufferRef sendBuffer, uint64 exceptPlayerId)
 {
+	for (auto& [id, player] : _players)
+	{
+		if (id == exceptPlayerId)
+			continue;
 
+		if (auto session = player->ownerSession.lock())
+		{
+			session->Send(sendBuffer);
+		}
+	}
 }
